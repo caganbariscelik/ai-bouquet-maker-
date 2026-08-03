@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Bouquet Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf6f2;
+    --card: #ffffff;
+    --fg: #3a2c2c;
+    --muted: #8a7a76;
+    --accent: #d9738a;
+    --accent-2: #b98cce;
+    --line: rgba(58,44,44,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    padding: 2.5rem 1.2rem 4rem;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.2rem;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(2.2rem, 7vw, 3rem);
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  header p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 1.8rem;
+    box-shadow: 0 12px 40px -20px rgba(58,44,44,0.25);
+    margin-bottom: 1.6rem;
+  }
+
+  .recipient-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(217,115,138,0.1);
+    color: var(--accent);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 1.4rem;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin: 1.2rem 0 0.5rem;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  textarea, select {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fffaf8;
+    color: var(--fg);
+    resize: vertical;
+    min-height: 3.2rem;
+  }
+  textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  .flowers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .flowers label.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 400;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    background: #fffaf8;
+    margin: 0;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .flowers input { accent-color: var(--accent); }
+  .flowers label.chip:has(input:checked) {
+    border-color: var(--accent);
+    background: rgba(217,115,138,0.08);
+  }
+
+  .style-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .style-grid label.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 400;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    background: #fffaf8;
+    margin: 0;
+  }
+  .style-grid label.chip:has(input:checked) {
+    border-color: var(--accent-2);
+    background: rgba(185,140,206,0.1);
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+  }
+
+  .generate-btn {
+    width: 100%;
+    margin-top: 1.6rem;
+    padding: 0.95rem;
+    border-radius: 14px;
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .generate-btn:hover { transform: translateY(-2px); }
+  .generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+  .status {
+    text-align: center;
+    padding: 1.4rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    display: none;
+  }
+  .status.visible { display: block; }
+  .status.error { color: #b23b3b; }
+
+  .spinner {
+    width: 22px;
+    height: 22px;
+    border: 3px solid rgba(217,115,138,0.25);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    margin: 0 auto 0.7rem;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .result { display: none; }
+  .result.visible { display: block; }
+
+  .result img {
+    width: 100%;
+    border-radius: 16px;
+    display: block;
+  }
+
+  .result-meta {
+    margin-top: 1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .result-meta strong { color: var(--fg); }
+
+  .result-actions {
+    display: flex;
+    gap: 0.7rem;
+    margin-top: 1.2rem;
+  }
+  .result-actions button {
+    flex: 1;
+    padding: 0.75rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  .btn-secondary {
+    background: #fffaf8;
+    border: 1px solid var(--line) !important;
+    color: var(--fg);
+  }
+  .btn-primary {
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    color: #fff;
+  }
+
+  .history h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.8rem;
+  }
+
+  .history-item {
+    border-radius: 12px;
+    overflow: hidden;
+    background: #fffaf8;
+    border: 1px solid var(--line);
+  }
+  .history-item img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+  }
+  .history-item .meta {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .history-empty {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>AI Bouquet Maker</h1>
+    <p>Annene özel bir buket tasarla.</p>
+  </header>
+
+  <div class="card">
+    <span class="recipient-note">💐 Bu buketi hazırlıyorsun: Annem</span>
+
+    <form id="bouquetForm">
+      <label for="reason">Neden gönderiyorsun?</label>
+      <textarea id="reason" maxlength="300" placeholder="Bana her zaman destek olduğu için." required></textarea>
+
+      <label for="description">Onu nasıl tarif edersin?</label>
+      <textarea id="description" maxlength="300" placeholder="Neşeli, zarif, sıcak ve sakin biri." required></textarea>
+
+      <label>Çiçek seçimi</label>
+      <div class="flowers" id="flowerOptions"></div>
+
+      <label>Stil seçimi</label>
+      <div class="style-grid" id="styleOptions"></div>
+
+      <button type="submit" class="generate-btn" id="generateBtn">Generate Bouquet</button>
+    </form>
+
+    <div class="status" id="statusBox">
+      <div class="spinner"></div>
+      <span id="statusText">Buket hazırlanıyor...</span>
+    </div>
+
+    <div class="result" id="resultBox">
+      <img id="resultImg" alt="Üretilen buket" />
+      <div class="result-meta">
+        <div><strong>Çiçekler:</strong> <span id="resultFlowers"></span></div>
+        <div><strong>Stil:</strong> <span id="resultStyle"></span></div>
+        <div><strong>Açıklama:</strong> <span id="resultDescription"></span></div>
+      </div>
+      <div class="result-actions">
+        <button type="button" class="btn-secondary" id="regenerateBtn">Tekrar Oluştur</button>
+        <button type="button" class="btn-primary" id="downloadBtn">İndir</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card history">
+    <h2>Geçmiş Buketler</h2>
+    <div id="historyGrid" class="history-grid"></div>
+    <p class="history-empty" id="historyEmpty" style="display:none;">Henüz buket oluşturulmadı.</p>
+  </div>
+</div>
+
+<script>
+  const FLOWERS = ['Gül','Lale','Papatya','Ayçiçeği','Lavanta','Zambak','Orkide','Şakayık','Karanfil','Sümbül','Nergis','Menekşe','Gardenya','Yasemin','Beyaz gül','Kır çiçekleri'];
+  const STYLES = ['Zarif','Renkli','Minimal','Romantik','Doğal','Lüks','Vintage'];
+
+  const flowerOptions = document.getElementById('flowerOptions');
+  const styleOptions = document.getElementById('styleOptions');
+  const form = document.getElementById('bouquetForm');
+  const generateBtn = document.getElementById('generateBtn');
+  const statusBox = document.getElementById('statusBox');
+  const statusText = document.getElementById('statusText');
+  const resultBox = document.getElementById('resultBox');
+  const resultImg = document.getElementById('resultImg');
+  const resultFlowers = document.getElementById('resultFlowers');
+  const resultStyle = document.getElementById('resultStyle');
+  const resultDescription = document.getElementById('resultDescription');
+  const regenerateBtn = document.getElementById('regenerateBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const historyGrid = document.getElementById('historyGrid');
+  const historyEmpty = document.getElementById('historyEmpty');
+
+  FLOWERS.forEach((f) => {
+    const label = document.createElement('label');
+    label.className = 'chip';
+    label.innerHTML = `<input type="checkbox" name="flowers" value="${f}"> ${f}`;
+    flowerOptions.appendChild(label);
+  });
+
+  STYLES.forEach((s, i) => {
+    const label = document.createElement('label');
+    label.className = 'chip';
+    label.innerHTML = `<input type="radio" name="style" value="${s}" ${i === 0 ? 'required' : ''}> ${s}`;
+    styleOptions.appendChild(label);
+  });
+
+  function showStatus(text, isError) {
+    statusBox.classList.add('visible');
+    statusBox.classList.toggle('error', !!isError);
+    statusText.textContent = text;
+  }
+  function hideStatus() {
+    statusBox.classList.remove('visible');
+  }
+
+  function renderResult(bouquet) {
+    resultImg.src = bouquet.image_url;
+    resultFlowers.textContent = bouquet.flowers.join(', ');
+    resultStyle.textContent = bouquet.style;
+    resultDescription.textContent = bouquet.description;
+    resultBox.classList.add('visible');
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderHistory(bouquets) {
+    historyGrid.innerHTML = '';
+    if (!bouquets || bouquets.length === 0) {
+      historyEmpty.style.display = 'block';
+      return;
+    }
+    historyEmpty.style.display = 'none';
+    bouquets.forEach((b) => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      const date = new Date(b.created_at).toLocaleDateString('tr-TR');
+      item.innerHTML = `<img src="${b.image_url}" alt="Buket"><div class="meta">${b.style} · ${date}</div>`;
+      historyGrid.appendChild(item);
+    });
+  }
+
+  async function loadHistory() {
+    try {
+      const res = await fetch('/api/bouquets');
+      if (!res.ok) return;
+      const data = await res.json();
+      renderHistory(data.bouquets);
+    } catch {
+      // sessizce geç; geçmiş listesi kritik değil
+    }
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const flowers = Array.from(form.querySelectorAll('input[name="flowers"]:checked')).map((el) => el.value);
+    const styleEl = form.querySelector('input[name="style"]:checked');
+
+    if (flowers.length === 0) {
+      showStatus('En az bir çiçek seçmelisin.', true);
+      return;
+    }
+    if (!styleEl) {
+      showStatus('Bir stil seçmelisin.', true);
+      return;
+    }
+
+    const payload = {
+      reason: document.getElementById('reason').value.trim(),
+      description: document.getElementById('description').value.trim(),
+      flowers,
+      style: styleEl.value,
+    };
+
+    generateBtn.disabled = true;
+    resultBox.classList.remove('visible');
+    showStatus('Buket hazırlanıyor...', false);
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!res.ok) {
+        showStatus('Bir hata oluştu. Lütfen tekrar dene.', true);
+        return;
+      }
+
+      const data = await res.json();
+      hideStatus();
+      renderResult(data.bouquet);
+      loadHistory();
+    } catch {
+      showStatus('Bir hata oluştu. Lütfen tekrar dene.', true);
+    } finally {
+      generateBtn.disabled = false;
+    }
+  });
+
+  regenerateBtn.addEventListener('click', () => {
+    resultBox.classList.remove('visible');
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    const url = resultImg.src;
+    window.location.href = '/api/download?url=' + encodeURIComponent(url);
+  });
+
+  loadHistory();
+</script>
+
+</body>
+</html>
