@@ -262,6 +262,17 @@
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--line);
+    cursor: pointer;
+    padding: 0;
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .history-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
   }
   .history-item img {
     width: 100%;
@@ -400,10 +411,12 @@
     }
     historyEmpty.style.display = 'none';
     bouquets.forEach((b) => {
-      const item = document.createElement('div');
+      const item = document.createElement('button');
+      item.type = 'button';
       item.className = 'history-item';
       const date = new Date(b.created_at).toLocaleDateString('tr-TR');
       item.innerHTML = `<img src="${b.image_url}" alt="Buket"><div class="meta">${b.style} · ${date}</div>`;
+      item.addEventListener('click', () => renderResult(b));
       historyGrid.appendChild(item);
     });
   }
