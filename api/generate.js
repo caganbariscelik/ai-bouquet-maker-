@@ -93,8 +93,8 @@ module.exports = async function handler(req, res) {
     if (!imageUrl) {
       return res.status(502).json({ error: 'fal_no_image' });
     }
-  } catch (err) {
-    return res.status(502).json({ error: 'fal_unreachable', debug: String(err && err.message) });
+  } catch {
+    return res.status(502).json({ error: 'fal_unreachable' });
   }
 
   const record = {
