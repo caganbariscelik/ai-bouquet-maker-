@@ -62,9 +62,9 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'invalid_style' });
   }
 
-  const falKey = process.env.FAL_KEY;
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_ANON_KEY;
+  const falKey = process.env.FAL_KEY?.trim();
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const supabaseKey = process.env.SUPABASE_ANON_KEY?.trim();
 
   if (!falKey || !supabaseUrl || !supabaseKey) {
     return res.status(500).json({ error: 'server_misconfigured' });
